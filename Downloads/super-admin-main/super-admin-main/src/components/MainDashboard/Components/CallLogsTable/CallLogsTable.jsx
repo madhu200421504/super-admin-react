@@ -2,6 +2,7 @@ import React from "react";
 import { useState } from "react";
 import BarChart from "./BarChart";
 import UserCallLogsSubTable from "./UserCallLogsSubTable";
+import html2canvas from "html2canvas"; // ✅ Make sure this is imported at the top
 
 const DealerSummaryTable = ({
   dealers,
@@ -19,6 +20,8 @@ const DealerSummaryTable = ({
   onGetDealerCalls,
   onGetSortedCallLogs,
 }) => {
+  const [exportingImage, setExportingImage] = useState(false);
+
   const getChartData = () => {
     const list = selectedDealers.length > 0 ? selectedDealers : dealers;
     const sortedDealers = [...list].sort((a, b) => {
@@ -48,6 +51,74 @@ const DealerSummaryTable = ({
       const totalB = onGetDealerCalls(b)?.totalCalls ?? 0;
       return totalB - totalA;
     });
+  };
+  // 📸 Export Table as PNG
+  // 📸 Export Table as PNG (universal color-safe version)
+  // ✅ Full table PNG export (handles scroll & captures all dealers)
+  // ✅ Full Calls Table PNG Export (captures all rows + header)
+  const exportDealerCallsImagePNG = () => {
+    setExportingImage(true);
+
+    setTimeout(() => {
+      const tableElement = document.querySelector(".calls-table");
+      if (!tableElement) {
+        console.warn("⚠️ Calls table not found!");
+        setExportingImage(false);
+        return;
+      }
+
+      // temporarily show everything (remove scroll limits)
+      const tableScroll = tableElement.closest(".table-scroll");
+      const originalHeight = tableScroll?.style.height;
+      const originalOverflow = tableScroll?.style.overflow;
+
+      if (tableScroll) {
+        tableScroll.style.height = `${tableElement.scrollHeight + 50}px`;
+        tableScroll.style.overflow = "visible";
+      }
+
+      tableElement.style.background = "#fff";
+      tableElement.style.opacity = "1";
+
+      // allow UI to render fully
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            html2canvas(tableElement, {
+              scale: 2,
+              backgroundColor: "#ffffff",
+              useCORS: true,
+              logging: false,
+              windowWidth: document.body.scrollWidth,
+            })
+              .then((canvas) => {
+                const link = document.createElement("a");
+                link.href = canvas.toDataURL("image/png");
+                link.download = `Dealer-Calls-Summary-${
+                  new Date().toISOString().split("T")[0]
+                }.png`;
+                link.click();
+
+                // restore styles
+                if (tableScroll) {
+                  tableScroll.style.height = originalHeight;
+                  tableScroll.style.overflow = originalOverflow;
+                }
+
+                setExportingImage(false);
+              })
+              .catch((err) => {
+                console.error("❌ PNG export failed:", err);
+                if (tableScroll) {
+                  tableScroll.style.height = originalHeight;
+                  tableScroll.style.overflow = originalOverflow;
+                }
+                setExportingImage(false);
+              });
+          }, 50); // small pause to avoid blocking UI
+        });
+      }, 50);
+    }, 200);
   };
 
   // CSV Export Function
@@ -130,17 +201,6 @@ const DealerSummaryTable = ({
                 <i className="fas fa-table mr-1 text-xs"></i>
                 Table
               </button>
-              {/* <button
-                className={`nav-button px-2 py-1 cursor-pointer text-xs font-bold hover:bg-gray-300 ${
-                  dealerSummaryCallsViewType === "chart"
-                    ? "bg-[#222fb9] text-white"
-                    : "bg-white text-[#222fb9] hover:bg-blue-50"
-                }`}
-                onClick={() => onSetDealerSummaryCallsViewType("chart")}
-              >
-                <i className="fas fa-chart-line mr-1 text-xs"></i>
-                Chart
-              </button> */}
             </div>
 
             {/* Compact Data Type Dropdown */}
@@ -157,15 +217,29 @@ const DealerSummaryTable = ({
               </select>
             </div>
           </div>
-
+          {/* ✅ Export Buttons */}
           {dealerSummaryCallsViewType === "table" && (
-            <button
-              className="btn-export px-3 py-1 bg-[#222fb9] cursor-pointer border-gray-300 rounded text-xs font-medium text-white hover:bg-gray-300 flex items-center gap-1 transition-colors"
-              onClick={exportToCSV}
-            >
-              <i className="fas fa-download text-[10px]"></i>
-              Export CSV
-            </button>
+            <div className="flex gap-2">
+              <button
+                className="btn-export px-3 py-1 bg-[#222fb9] cursor-pointer border-gray-300 rounded text-xs font-medium text-white hover:bg-gray-300 flex items-center gap-1 transition-colors"
+                onClick={exportToCSV}
+              >
+                <i className="fas fa-download text-[10px]"></i>
+                Export CSV
+              </button>
+              <button
+                className={`btn-export px-3 py-1 border-gray-300 rounded text-xs font-medium flex items-center gap-1 transition-colors ${
+                  exportingImage
+                    ? "bg-gray-400 text-white cursor-not-allowed opacity-75"
+                    : "bg-[#222fb9] text-white hover:bg-gray-300 cursor-pointer"
+                }`}
+                onClick={exportDealerCallsImagePNG}
+                disabled={exportingImage}
+              >
+                <i className="fas fa-image text-[10px]"></i>
+                {exportingImage ? "Exporting..." : "Export PNG"}
+              </button>
+            </div>
           )}
         </div>
       </div>

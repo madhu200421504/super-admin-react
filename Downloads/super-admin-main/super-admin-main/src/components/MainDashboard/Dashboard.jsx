@@ -226,10 +226,11 @@ const Dashboard = () => {
   }, [dealers]);
 
   // Initialize - Load saved filter and fetch initial data
+  // Initialize - Load saved filter and fetch initial data
   useEffect(() => {
     const savedFilter = localStorage.getItem("selectedFilter");
 
-    // Load saved data from localStorage
+    // Load saved KPI data
     const savedData = localStorage.getItem("kpiData");
     if (savedData) {
       setKpiData(JSON.parse(savedData));
@@ -239,17 +240,14 @@ const Dashboard = () => {
       originalHeaderOffsetTop.current = headerRef.current.offsetTop;
     }
 
-    // Set the saved filter or use default
-    if (savedFilter && savedFilter !== "CUSTOM") {
-      console.log("Loading saved filter:", savedFilter);
-      setSelectedFilter(savedFilter);
-      // The filter change effect will handle fetching
-    } else if (!savedFilter) {
-      // First time load - fetch with default filter
-      console.log("First load - using default DAY filter");
-      const apiFilter = mapFilterToApi("DAY");
-      fetchSuperAdminDashboard(apiFilter);
-    }
+    // ✅ Always fetch data for saved filter (not just set it)
+    const filterToUse =
+      savedFilter && savedFilter !== "CUSTOM" ? savedFilter : "DAY";
+    console.log("Initial load - fetching data for:", filterToUse);
+
+    setSelectedFilter(filterToUse);
+    const apiFilter = mapFilterToApi(filterToUse);
+    fetchSuperAdminDashboard(apiFilter);
 
     hasInitialized.current = true;
   }, []);
