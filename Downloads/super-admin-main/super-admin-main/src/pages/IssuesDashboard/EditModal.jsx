@@ -1,25 +1,30 @@
 // components/EditModal.js
-import React, { useMemo } from 'react';
-import { X } from 'lucide-react';
+import React, { useMemo } from "react";
+import { X } from "lucide-react";
 
 const EditModal = ({
   editModal,
   closeEditModal,
   handleEditFormChange,
   handleEditSubmit,
-  rawData
+  rawData,
 }) => {
   const getAssigneeOptions = useMemo(() => {
     const commonAssignees = [
-      'Saad Ansari',
-      'Anand Yadav',
-      'Sonam Chaudhary',
-      'Mustafa Sayyed',
-      'Madhumitha Mani',
-      'Shashiraj Yadav'
+      "Saad Ansari",
+      "Anand Yadav",
+      "Sonam Chaudhary",
+      "Mustafa Sayyed",
+      "Madhumitha Mani",
+      "Shashiraj Yadav",
     ];
     const uniqueAssignees = Array.from(
-      new Set([...commonAssignees, ...Array.from(new Set(rawData.map(item => item.assigned_to).filter(Boolean)))])
+      new Set([
+        ...commonAssignees,
+        ...Array.from(
+          new Set(rawData.map((item) => item.assigned_to).filter(Boolean))
+        ),
+      ])
     ).sort();
     return uniqueAssignees;
   }, [rawData]);
@@ -27,8 +32,8 @@ const EditModal = ({
   if (!editModal.isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
         <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-gray-700">
           <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
             Edit Issue
@@ -49,7 +54,7 @@ const EditModal = ({
               </label>
               <select
                 value={editModal.formData.status}
-                onChange={(e) => handleEditFormChange('status', e.target.value)}
+                onChange={(e) => handleEditFormChange("status", e.target.value)}
                 required
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
@@ -66,12 +71,16 @@ const EditModal = ({
               </label>
               <select
                 value={editModal.formData.assigned_to}
-                onChange={(e) => handleEditFormChange('assigned_to', e.target.value)}
+                onChange={(e) =>
+                  handleEditFormChange("assigned_to", e.target.value)
+                }
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Unassigned</option>
-                {getAssigneeOptions.map(assignee => (
-                  <option key={assignee} value={assignee}>{assignee}</option>
+                {getAssigneeOptions.map((assignee) => (
+                  <option key={assignee} value={assignee}>
+                    {assignee}
+                  </option>
                 ))}
               </select>
             </div>
@@ -82,7 +91,9 @@ const EditModal = ({
               </label>
               <select
                 value={editModal.formData.priority}
-                onChange={(e) => handleEditFormChange('priority', e.target.value)}
+                onChange={(e) =>
+                  handleEditFormChange("priority", e.target.value)
+                }
                 required
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
@@ -99,7 +110,7 @@ const EditModal = ({
               </label>
               <select
                 value={editModal.formData.type}
-                onChange={(e) => handleEditFormChange('type', e.target.value)}
+                onChange={(e) => handleEditFormChange("type", e.target.value)}
                 required
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
@@ -118,7 +129,9 @@ const EditModal = ({
             </label>
             <textarea
               value={editModal.formData.resolution}
-              onChange={(e) => handleEditFormChange('resolution', e.target.value)}
+              onChange={(e) =>
+                handleEditFormChange("resolution", e.target.value)
+              }
               placeholder="Enter resolution details..."
               rows={4}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-vertical"
